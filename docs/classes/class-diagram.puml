@@ -60,7 +60,7 @@ package Services {
   }
   class RoomService {
     +previewDeactivation(actor: User, roomId: number): Promise<ImpactPreview>
-    +deactivate(actor: User, roomId: number, confirmationToken: string): Promise<Room>
+    +deactivate(actor: User, roomId: number, confirmation: Confirmation): Promise<Room>
   }
   class BookingService {
     +createBooking(actor: User, input: BookingInput): Promise<Booking>
@@ -68,7 +68,7 @@ package Services {
   }
   class TimeBlockService {
     +previewBlock(actor: User, input: BlockInput): Promise<ImpactPreview>
-    +createBlock(actor: User, input: BlockInput, confirmationToken: string): Promise<TimeBlock>
+    +createBlock(actor: User, input: BlockInput, confirmation: Confirmation): Promise<TimeBlock>
   }
 }
 

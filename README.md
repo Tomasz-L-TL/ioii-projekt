@@ -8,6 +8,7 @@ Podstawą jest [specyfikacja RoomBook 1.0](docs/SPECYFIKACJA_ROOMBOOK.md). Dokum
 - Etap 03: [diagramy aktywności](docs/activities/DIAGRAMY_AKTYWNOSCI.md), [architektura C4](docs/architecture/ARCHITEKTURA_C4.md).
 - Etap 04: [model klas](docs/classes/MODEL_KLAS.md), [sekwencje](docs/sequences/DIAGRAMY_SEKWENCJI.md), [ERD i model danych](docs/data-model/MODEL_DANYCH.md), [projekt Prisma](docs/data-model/schema-plan.prisma). Projekt zachowano; cztery modele aktywowano w etapie 06.
 - Etap 05: [siedem makiet SVG](docs/ui/MAKIETY.md), [nawigacja WF/UC](docs/ui/NAWIGACJA.md). SVG zachowują historyczny projekt etapu 05. React UI-01…07 korzysta z sesji i rzeczywistych danych. Historyczne pliki makiet i demo nie zasilają ekranów administracji.
+- Etap 12: [audyt końcowy](docs/final/AUDYT_KONCOWY.md), [scenariusz prezentacji](docs/final/SCENARIUSZ_PREZENTACJI.md) i [checklista odbioru](docs/final/CHECKLISTA_ODBIORU.md).
 
 ## Środowisko i instalacja
 
@@ -33,6 +34,10 @@ writeFileSync('.env', text, { mode: 0o600 });
 '@ | node --input-type=module
 npm.cmd run db:validate
 npm.cmd run db:generate
+# Dla domyślnej ścieżki z .env.example; dla własnej bazy użyj jej ścieżki.
+if (-not (Test-Path -LiteralPath 'prisma/dev.db')) {
+  New-Item -ItemType File -Path 'prisma/dev.db' | Out-Null
+}
 npm.cmd run db:migrate
 npm.cmd run db:seed
 npm.cmd run dev

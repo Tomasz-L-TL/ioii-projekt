@@ -70,12 +70,8 @@ else ADMIN
       alt brak sesji / rola inna niż ADMIN
         API --> Web : 401 / 403; bez zmian
       else ADMIN
-        API -> Service : createBlock(actor, input, confirmationToken)
+        API -> Service : createBlock(actor, input, confirmation)
         activate Service
-        break błędny token / powiązanie
-          Service --> API : 422 błędny token / 409 PREVIEW_STALE, bez zapisu
-          API --> Web : odmowa; wymagany nowy podgląd
-        end
         critical jedna serializowana transakcja zapisu
           Service -> DB : BEGIN IMMEDIATE → tx
           note over Service, DB
@@ -91,11 +87,16 @@ else ADMIN
           Service -> Blocks : findOverlapping(input.roomId, input.date, input.startHour, input.durationSlots, tx)
           Blocks -> DB : SELECT nakładające się time_blocks
           Blocks --> Service : blokady
+          note over Service: Zweryfikuj podpis, ważność i powiązanie tokena na tym samym tx.
+          break nieaktualny lub niepoprawny podpisany podgląd
+            Service -> DB : ROLLBACK
+            Service --> API : 409 PREVIEW_STALE; wymagany nowy podgląd
+          end
           Service -> Bookings : findFutureForRoom(input.roomId, window, now, tx)
           Bookings -> DB : SELECT przyszłe ACTIVE sali nakładające się na window
           Bookings --> Service : aktualny zbiór affectedBookings
           note over Service
-            Rewaliduj uprawnienia i termin względem now pobranego po BEGIN.
+            Rewaliduj uprawnienia i termin po uzyskaniu blokady zapisu.
             Porównaj liczbę ORAZ ID z podpisanym podglądem (AD-03).
             Tylko ta sala i przedział; rozpoczęte i historia poza zbiorem.
           end note
