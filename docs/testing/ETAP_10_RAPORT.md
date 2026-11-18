@@ -12,7 +12,7 @@ Repozytorium: `C:\Users\tomas\Desktop\projekt_figiel\ioii-projekt`. Początkowo 
 
 Końcowy HEAD i origin/main nadal wskazują `967472b`. Staging pozostaje pusty. Nie wykonano `git add`, commita, pushowania, resetu, stasha, przepisywania historii ani zmiany tożsamości Git. Etap 10 przygotował Codex na polecenie użytkownika, bez przypisywania tych zmian autorowi etapu 09 lub tworzenia fikcyjnej historii. Przy późniejszym commitowaniu należy zachować rzeczywisty wkład i uzgodnione autorstwo.
 
-Praca została wykonana bezpośrednio w tym repozytorium przez narzędzia plikowe i polecenia, bez sterowania oknem Codex CLI. Specyfikacja repozytorium jest identyczna z nadrzędnym plikiem projektu; przeczytano kontrakty API i dokumentację UI. Materiałów `sources/` nie zmieniano.
+Specyfikacja repozytorium jest identyczna z nadrzędnym plikiem projektu; przeczytano kontrakty API i dokumentację UI. Materiałów `sources/` nie zmieniano.
 
 ## Wykonane funkcje
 

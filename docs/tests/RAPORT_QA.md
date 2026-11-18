@@ -1,4 +1,4 @@
-﻿# RoomBook — raport QA etapu 11
+# RoomBook — raport QA etapu 11
 
 Data: 2026-11-11. Badano rzeczywisty kod lokalnego `main`, bazowy i końcowy HEAD `62c3ac50dc2b72635220de1c30548fb3f3bb010e`. Bramka wejściowa: czysty working tree; remote `git@github.com:Tomasz-L-TL/ioii-projekt.git`; po `git fetch origin` rozbieżność `HEAD...origin/main` = `0 0`. Historia zawiera frontend ADMIN (`bb258fe`) i późniejsze poprawki UI (`62c3ac5`). Ekrany UI-04…07 mają rzeczywiste API, DTO, role, HMAC i dokładne ID. Nie wykonywano commitów, pusha ani integracji historii.
 
@@ -22,7 +22,7 @@ Wszystkie poniższe wykonania są lokalne na Windows; `0` oznacza rzeczywisty ko
 | `npm.cmd run test` — inwentaryzacja                                                                                                               | 0; **183/183**, 11 plików, 76,82 s                                                              |
 | `npm.cmd run test` — po dodaniu testów HMAC                                                                                                       | 0; **185/185**, 11 plików, 67,42 s                                                              |
 | `npm.cmd run test` — po izolacji każdego przypadku                                                                                                | 0; **185/185**, 11 plików, 112,72 s; bez skip/only i zmian pool                                 |
-| `npm.cmd run test:e2e` — końcowa regresja Chromium                                                                                                | 0; **26/26**, 54,7 s po ko?cowej poprawce helpera; Chromium **156.0.8078.4**                    |
+| `npm.cmd run test:e2e` — końcowa regresja Chromium                                                                                                | 0; **26/26**, 54,7 s po końcowej poprawce helpera; Chromium **156.0.8078.4**                    |
 | `npm.cmd run test:e2e:firefox`                                                                                                                    | 0; **26/26**, 1,5 min według raportera; Firefox **157.0**                                       |
 | `npm.cmd run test:perf -- --smoke`                                                                                                                | 0; 15 s, 1200 rekordów, 10 sesji; 1990 HTTP 200, 0 błędów, p95 28,579 ms; **nie zalicza WN-02** |
 | `npm.cmd run test:perf`                                                                                                                           | Pełny pomiar: [WYDAJNOSC.md](WYDAJNOSC.md); bez wyniku smoke jako substytutu                    |

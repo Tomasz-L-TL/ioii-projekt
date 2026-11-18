@@ -39,7 +39,7 @@ Drugie polecenie wykonuje pełne **600 s pomiaru**, oprócz migracji, seeda, log
 
 Nie ustawiaj DATABASE_URL w procesie: runner **odmawia każdej wskazanej bazy**, w tym dev.db i istniejącego pliku. Nie ładuje lokalnego `.env`. Używa `testDatabase(true)`: nowy katalog `roombook-test-*` w systemowym temp, nowy `test.db` otwarty z `wx`, rzeczywiste `migrate deploy`, seed z losowym hasłem i sekret w pamięci. Child sprawdza ścieżkę temp i nazwę pliku, nasłuchuje tylko na 127.0.0.1 na porcie przydzielonym atomowo przez OS. W finally kończy własne API i zamyka/usuwa wyłącznie własny katalog fixture z kontrolą ścieżki. Nie używa resetu ani bazy demonstracyjnej.
 
-Zamknij własne inne obciążenia przed pomiarem; nie uruchamiaj równocześnie E2E/builda. Nie wyłączaj cudzych procesów. W środowisku Codex Windows tsx może wymagać jednorazowego wykonania konkretnego polecenia poza sandboxem (`uv_os_get_passwd returned ENOMEM`); to ograniczenie środowiska, nie wynik testu.
+Zamknij własne inne obciążenia przed pomiarem; nie uruchamiaj równocześnie E2E/builda. Nie wyłączaj cudzych procesów. Błąd uruchomienia tsx `uv_os_get_passwd returned ENOMEM` przerywa próbę przed pomiarem. Zapisz go jako problem środowiska.
 
 ## Dane wejściowe
 

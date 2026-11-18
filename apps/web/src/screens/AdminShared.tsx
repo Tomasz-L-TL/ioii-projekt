@@ -248,7 +248,7 @@ export function WeekPicker({
   pending: boolean;
 }) {
   return (
-    <div className="card calendar-controls">
+    <div className="card calendar-controls admin-week-picker">
       <button
         disabled={pending}
         aria-label="Poprzedni tydzień"

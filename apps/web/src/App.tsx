@@ -153,14 +153,6 @@ export function App() {
             </>
           )}
           <p role="alert">{logoutError}</p>
-          <div className="sidebar-bottom">
-            <span className="eyebrow">Projekt uczelniany</span>
-            <p>
-              Etap 10 / 12
-              <br />
-              Frontend administratora
-            </p>
-          </div>
         </aside>
         <div className="workspace">
           <header className="topbar">

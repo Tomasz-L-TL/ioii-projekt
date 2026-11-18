@@ -156,9 +156,13 @@ export function AdminSchedule({
           </select>
         </label>
         {!block && (
-          <label>
-            Student — właściciel
+          <div>
+            <label className="field-label" htmlFor="admin-booking-student">
+              Student — właściciel
+            </label>
             <select
+              id="admin-booking-student"
+              aria-describedby={student ? 'selected-student-email' : undefined}
               disabled={action.pending || !students.data?.length}
               value={student?.id ?? ''}
               onChange={(event) => {
@@ -175,7 +179,15 @@ export function AdminSchedule({
                 </option>
               ))}
             </select>
-          </label>
+            {student && (
+              <p
+                id="selected-student-email"
+                className="muted selected-student-email"
+              >
+                {student.email}
+              </p>
+            )}
+          </div>
         )}
         <label>
           {block ? 'Długość blokady' : 'Czas zajęć'}
@@ -283,6 +295,7 @@ export function AdminSchedule({
                 input: { ...selected, studentId: student.id },
                 room: room.roomNumber,
                 student: student.displayName,
+                trigger,
               });
           }}
         >

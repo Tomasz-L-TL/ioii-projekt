@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   font-family: 'Segoe UI', system-ui, sans-serif;
   color: #243d34;
   background: #f5f6f0;
@@ -278,15 +278,6 @@ nav a[aria-current='page'] {
 nav .login-link {
   border-top: 1px solid var(--line);
   margin-top: 14px;
-}
-.sidebar-bottom {
-  margin-top: auto;
-  padding-top: 64px;
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-.sidebar-bottom p {
-  margin-top: 10px;
 }
 .workspace {
   min-width: 0;
@@ -621,6 +612,16 @@ summary {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: 20px;
 }
+.calendar-controls.admin-week-picker {
+  grid-template-columns: auto minmax(0, 20rem) auto;
+  align-items: end;
+  justify-content: start;
+  gap: 8px;
+}
+.selected-student-email {
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
 .week-picker {
   grid-column: 1 / -1;
 }
@@ -830,8 +831,7 @@ footer {
     border-bottom: 1px solid var(--line);
     gap: 14px;
   }
-  .brand-caption,
-  .sidebar-bottom {
+  .brand-caption {
     display: none;
   }
   .role-picker {

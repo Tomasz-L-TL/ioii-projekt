@@ -89,3 +89,14 @@ E2E korzystały z izolowanych migrowanych plików SQLite, portów i syntetycznyc
 - **TC-24/25/26:** PARTIAL. Automaty potwierdzają ścieżki klawiaturowe i fokus, silniki Playwright oraz geometrię i trwałość motywu na siedmiu ekranach. Ręczne przejście klawiaturą, stabilne Chrome/Firefox i ocena użyteczności wszystkich 28 wariantów nie zostały potwierdzone.
 
 Niezależny przegląd etapu 12 pozostaje otwarty przed odbiorem projektu.
+
+## Ponowna kontrola lokalna — 2026-11-18
+
+Bazowy commit tej kontroli to `0f838d4261f5f58c6bfa4000205902efdbc0c9fb`. [GitHub Actions](https://github.com/Tomasz-L-TL/ioii-projekt/actions/runs/44296997592) zakończył się sukcesem dla `quality` i obu zadań E2E na tym commicie. Poniższe poprawki sprawdzono lokalnie.
+
+- Obejrzano UI-01…07 z danymi testowymi w jasnym i ciemnym motywie przy 375 i 1280 px. W żadnym z 28 wariantów cała strona nie przewijała się poziomo. Szerokie tabele i kalendarz przewijają się wewnątrz panelu. Motyw został zachowany po odświeżeniu.
+- Usunięto nieaktualną etykietę etapu ze wspólnej nawigacji, poprawiono układ zmiany tygodnia i pokazano pełny e-mail wybranego studenta pod polem wyboru. Przejścia fokusu i Escape sprawdzono w dialogu anulowania, podglądzie blokady i rezerwacji dla studenta. To próbka kontroli interaktywnej TC-24, uzupełniona pełnymi ścieżkami automatycznymi.
+- Po poprawkach UI E2E: Chromium 156.0.8078.4 **26/26**, Firefox Playwright 157.0 **26/26**, zainstalowany Chrome 157.0.8103.79 **26/26**, kody 0. TC-25 pozostaje częściowy do czasu kontroli w osobnej instalacji stabilnego Firefoksa.
+- Poprzedni problem startu potwierdzono ponownie z `tsx watch`. [Skrypt API](../../apps/api/package.json) używa teraz trybu watch w Node. `npm run dev` uruchomiło oba procesy na osobnej bazie, a frontend, bezpośredni health API i health przez proxy zwróciły 200.
+- PlantUML 1.2025.10 wyrenderował 11 diagramów PNG i SVG. SVG SD-03 zawiera cały przebieg, w tym notatkę końcową. Zwiększony limit wysokości PNG pozwolił uzyskać pełny obraz SD-03. Skrócono etykiety relacji ERD i sprawdzono ponowny eksport.
+- Smoke pomiaru wydajności: 1200 rekordów, 10 sesji, 15 s, 1950 odpowiedzi HTTP 200, 0 błędów, p95 26,33 ms, kod 0. Pełny pomiar WN-02 pozostaje wynikiem historycznym. Pełny audyt deweloperski nadal zgłosił 12 pozycji high, kod 1. Audyt produkcyjny zgłosił 0, kod 0.
