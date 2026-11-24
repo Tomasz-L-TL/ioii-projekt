@@ -162,7 +162,7 @@ test('blokada 120 minut: podgląd dokładnych parametrów, anulowania, usunięci
   const previewResponse = page.waitForResponse((r) =>
     r.url().includes('/blocks/preview?'),
   );
-  await page.getByRole('button', { name: 'Podgląd skutków blokady' }).click();
+  await page.getByRole('button', { name: 'Zablokuj' }).click();
   const preview = (await (await previewResponse).json()) as ImpactDto;
   await expect(page.getByRole('dialog')).toContainText('do anulowania: 1');
   await expect(page.getByRole('dialog')).toContainText('120 min');

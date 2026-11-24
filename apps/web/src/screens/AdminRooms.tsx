@@ -22,7 +22,7 @@ export function AdminRooms({ api }: { api: Api }) {
   useEffect(() => {
     if (editorKey !== null) editorTitle.current?.focus();
   }, [editorKey]);
-  const rooms = useResource(api.adminRooms, 0, Boolean(target || editor));
+  const rooms = useResource(api.adminRooms, Boolean(target || editor));
   const action = useAdminAction(rooms.refresh);
   const [query, setQuery] = useState('');
   const list = rooms.data?.filter((room) =>

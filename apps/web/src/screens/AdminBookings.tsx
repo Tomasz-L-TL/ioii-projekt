@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Api } from '../api';
 import type { AdminBookingDto } from '../api/types';
+import { bookingStates, cancellationReasons } from '../bookingLabels';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { formatDate, formatTimestamp } from '../dates';
 import { useResource } from '../useResource';
@@ -11,21 +12,9 @@ import {
   useAdminAction,
 } from './AdminShared';
 
-const states = {
-  UPCOMING: 'Nadchodząca',
-  STARTED: 'Rozpoczęta',
-  COMPLETED: 'Zakończona',
-  CANCELLED: 'Anulowana',
-};
-const reasons = {
-  STUDENT_CANCELLED: 'Anulowanie przez studenta',
-  ADMIN_CANCELLED: 'Anulowanie przez administratora',
-  ROOM_DEACTIVATED: 'Dezaktywacja sali',
-  TIME_BLOCKED: 'Blokada terminu',
-};
 export function AdminBookings({ api }: { api: Api }) {
   const [target, setTarget] = useState<AdminBookingDto | null>(null);
-  const resource = useResource(api.bookings, 0, Boolean(target));
+  const resource = useResource(api.bookings, Boolean(target));
   const action = useAdminAction(resource.refresh);
   const [query, setQuery] = useState('');
   const [state, setState] = useState('ALL');
@@ -60,7 +49,7 @@ export function AdminBookings({ api }: { api: Api }) {
               onChange={(event) => setState(event.target.value)}
             >
               <option value="ALL">Wszystkie</option>
-              {Object.entries(states).map(([key, label]) => (
+              {Object.entries(bookingStates).map(([key, label]) => (
                 <option key={key} value={key}>
                   {label}
                 </option>
@@ -103,7 +92,7 @@ export function AdminBookings({ api }: { api: Api }) {
                     <td>
                       <TermSummary term={{ ...row, roomId: row.room.id }} />
                     </td>
-                    <td>{states[row.state]}</td>
+                    <td>{bookingStates[row.state]}</td>
                     <td>
                       {row.createdBy.displayName}
                       <small>
@@ -130,7 +119,7 @@ export function AdminBookings({ api }: { api: Api }) {
                           <summary>Historia anulowania</summary>
                           <p>
                             {row.cancelReason
-                              ? reasons[row.cancelReason]
+                              ? cancellationReasons[row.cancelReason]
                               : 'Brak przyczyny'}
                             <br />
                             {row.cancelledBy?.displayName ??

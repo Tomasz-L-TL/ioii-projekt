@@ -19,8 +19,9 @@ test('blokada: nowa kolizja po podglądzie wymaga nowej zgody i wiąże zmienion
   await page.getByLabel('Tydzień zawierający datę').fill(monday(data.date));
   await slot(page, data.date, 12).click();
   await page.getByLabel('Powód blokady (opcjonalnie)').fill('Pierwszy powód');
-  await page.getByRole('button', { name: 'Podgląd skutków blokady' }).click();
+  await page.getByRole('button', { name: 'Zablokuj' }).click();
   await expect(page.getByRole('dialog')).toContainText('do anulowania: 0');
+  expect(await (await request.get('/api/admin/blocks')).json()).toEqual([]);
   const bookingResponse = await request.post('/api/bookings', {
     data: {
       roomId: room.id,
@@ -53,7 +54,7 @@ test('blokada: nowa kolizja po podglądzie wymaga nowej zgody i wiąże zmienion
   const previewResponse = page.waitForResponse((r) =>
     r.url().includes('/blocks/preview?'),
   );
-  await page.getByRole('button', { name: 'Podgląd skutków blokady' }).click();
+  await page.getByRole('button', { name: 'Zablokuj' }).click();
   const preview = (await (await previewResponse).json()) as ImpactDto;
   await expect(page.getByRole('dialog')).toContainText('do anulowania: 1');
   await expect(page.getByRole('dialog')).toContainText('Nowy powód & kontrola');
@@ -86,7 +87,7 @@ test('utrata odpowiedzi po rzeczywistym zapisie: ostrzeżenie, świeże dane i b
   await page.getByRole('link', { name: 'Blokady sal', exact: true }).click();
   await page.getByLabel('Tydzień zawierający datę').fill(monday(data.date));
   await slot(page, data.date, 13).click();
-  await page.getByRole('button', { name: 'Podgląd skutków blokady' }).click();
+  await page.getByRole('button', { name: 'Zablokuj' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   let writes = 0;
   let savedId = 0;

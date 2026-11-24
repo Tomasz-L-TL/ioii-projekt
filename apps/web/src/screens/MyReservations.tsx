@@ -2,37 +2,13 @@ import { useRef, useState } from 'react';
 import type { Api } from '../api';
 import { ApiError, errorMessage } from '../api/client';
 import type { BookingDto } from '../api/types';
+import { bookingStates, cancellationReasons } from '../bookingLabels';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { formatDate, formatTimestamp, lessonRange, time } from '../dates';
-import { useLifetime } from '../useResource';
+import { useLifetime, useResource } from '../useResource';
 
-const states = {
-  UPCOMING: 'Nadchodząca',
-  STARTED: 'Rozpoczęta',
-  COMPLETED: 'Zakończona',
-  CANCELLED: 'Anulowana',
-};
-const reasons = {
-  STUDENT_CANCELLED: 'Anulowanie przez studenta',
-  ADMIN_CANCELLED: 'Anulowanie przez administratora',
-  ROOM_DEACTIVATED: 'Dezaktywacja sali',
-  TIME_BLOCKED: 'Blokada terminu',
-};
-type Resource = {
-  data?: BookingDto[];
-  error?: string;
-  loading: boolean;
-  refresh: () => void;
-};
-export function MyReservations({
-  api,
-  resource,
-  onChanged,
-}: {
-  api: Api;
-  resource: Resource;
-  onChanged: () => void;
-}) {
+export function MyReservations({ api }: { api: Api }) {
+  const resource = useResource(api.mine);
   const [category, setCategory] = useState('UPCOMING');
   const [target, setTarget] = useState<BookingDto | null>(null);
   const [pending, setPending] = useState(false);
@@ -59,14 +35,14 @@ export function MyReservations({
       setNotice(
         `Anulowano rezerwację #${result.id}. Termin zwolniono, a wpis pozostał w historii.`,
       );
-      onChanged();
+      resource.refresh();
     } catch (error) {
       if (signal.aborted) return;
       setError(
         `${errorMessage(error)}${error instanceof ApiError && (error.status === 0 || error.code === 'INVALID_RESPONSE') ? ' Wynik anulowania jest nieznany. Sprawdź odświeżoną listę przed ponowieniem.' : ''}`,
       );
       setTarget(null);
-      onChanged();
+      resource.refresh();
     } finally {
       sending.current = false;
       if (!signal.aborted) setPending(false);
@@ -170,7 +146,7 @@ export function MyReservations({
                           <span
                             className={`badge ${item.state === 'UPCOMING' ? 'active' : 'neutral'}`}
                           >
-                            {states[item.state]}
+                            {bookingStates[item.state]}
                           </span>
                           <small>Status: {item.status}</small>
                         </td>
@@ -204,7 +180,7 @@ export function MyReservations({
                                 Europe/Warsaw
                                 <br />
                                 {item.cancelReason
-                                  ? reasons[item.cancelReason]
+                                  ? cancellationReasons[item.cancelReason]
                                   : 'Brak przyczyny'}
                                 <br />
                                 Przyczyna: {item.cancelReason}

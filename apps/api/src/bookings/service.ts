@@ -11,7 +11,7 @@ import {
   type Tx,
 } from './repository.js';
 import { bookingState, isFuture, validateTerm } from './time.js';
-import { bookingInput, positiveId, type BookingInput } from './validation.js';
+import { bookingInput, positiveId } from './validation.js';
 import { writeTransaction } from './transaction.js';
 
 export function bookingDto(booking: BookingRecord, now: Date) {
@@ -37,16 +37,14 @@ export function bookingDto(booking: BookingRecord, now: Date) {
   };
 }
 
-async function currentActor(actor: UserDto, tx: Tx, studentOnly = false) {
+async function requireCurrentActor(actor: UserDto, tx: Tx) {
   const current = await UserRepository.findById(actor.id, tx);
   if (
     !current ||
     current.role !== actor.role ||
-    !['STUDENT', 'ADMIN'].includes(current.role) ||
-    (studentOnly && current.role !== 'STUDENT')
+    !['STUDENT', 'ADMIN'].includes(current.role)
   )
     throw new ApiError(403, 'FORBIDDEN', 'Brak uprawnień do operacji.');
-  return current;
 }
 
 export class BookingService {
@@ -55,12 +53,11 @@ export class BookingService {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
-  async createBooking(actor: UserDto, input: BookingInput) {
+  async createBooking(actor: UserDto, input: unknown) {
     // Weryfikacja też dla wywołań usługi poza HTTP.
-    bookingInput(input, actor.role);
+    const data = bookingInput(input, actor.role);
     return writeTransaction(this.db, async (tx) => {
-      await currentActor(actor, tx);
-      const data = bookingInput(input, actor.role);
+      await requireCurrentActor(actor, tx);
       const studentId = actor.role === 'STUDENT' ? actor.id : data.studentId!;
       const student = await UserRepository.findById(studentId, tx);
       if (!student)
@@ -141,7 +138,7 @@ export class BookingService {
   async cancelBooking(actor: UserDto, bookingId: number) {
     positiveId(bookingId);
     return writeTransaction(this.db, async (tx) => {
-      await currentActor(actor, tx);
+      await requireCurrentActor(actor, tx);
       const booking = await BookingRepository.findById(bookingId, tx);
       if (
         !booking ||

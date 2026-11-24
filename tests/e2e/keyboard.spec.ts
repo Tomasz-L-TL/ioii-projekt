@@ -216,10 +216,7 @@ test('TC-24 ADMIN: sale, aktywność, blokada, rezerwacja i logout samymi klawis
   );
   await expect(page.locator('.page-heading h2')).toHaveText('Blokady sal');
   await chooseSlot(page, data.date, 10);
-  await activate(
-    page,
-    page.getByRole('button', { name: 'Podgląd skutków blokady' }),
-  );
+  await activate(page, page.getByRole('button', { name: 'Zablokuj' }));
   await expect(page.getByRole('dialog')).toContainText('do anulowania: 0');
   await confirm(page, 'Potwierdź utworzenie blokady');
   const blockRow = page.locator('[data-block-id]').first();

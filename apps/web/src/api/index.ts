@@ -87,10 +87,7 @@ const isBooking = (v: unknown): v is BookingDto =>
   ['UPCOMING', 'STARTED', 'COMPLETED', 'CANCELLED'].includes(String(v.state)) &&
   typeof v.canCancel === 'boolean' &&
   typeof v.createdAt === 'string' &&
-  isRecord(v.createdBy) &&
-  Number.isInteger(v.createdBy.id) &&
-  typeof v.createdBy.displayName === 'string' &&
-  ['STUDENT', 'ADMIN'].includes(String(v.createdBy.role)) &&
+  isActor(v.createdBy) &&
   (v.cancelledAt === null || typeof v.cancelledAt === 'string') &&
   (v.cancelledByUserId === null || Number.isInteger(v.cancelledByUserId)) &&
   (v.cancelReason === null ||
@@ -126,48 +123,41 @@ const isAvailability = (v: unknown): v is AvailabilityDto =>
       ),
   );
 export function createApi(scope: AbortSignal, onUnauthorized: () => void) {
-  const get = <T>(
+  const send = <T>(
     path: string,
     decode: (v: unknown) => v is T,
     signal: AbortSignal,
+    options: { body?: object; method?: 'POST' | 'PATCH' | 'DELETE' } = {},
   ) =>
     request(path, decode, {
+      ...options,
       signal: AbortSignal.any([scope, signal]),
       onUnauthorized,
     });
-  const post = <T>(
-    path: string,
-    body: object,
-    decode: (v: unknown) => v is T,
-    signal: AbortSignal,
-  ) =>
-    request(path, decode, {
-      body,
-      signal: AbortSignal.any([scope, signal]),
-      onUnauthorized,
-    });
+  const book = (body: BookingInput, signal: AbortSignal) =>
+    send('/bookings', isBooking, signal, { body });
   return {
     adminRooms: (signal: AbortSignal) =>
-      get(
+      send(
         '/rooms',
         (v): v is AdminRoomDto[] => Array.isArray(v) && v.every(isAdminRoom),
         signal,
       ),
     students: (signal: AbortSignal) =>
-      get(
+      send(
         '/admin/students',
         (v): v is StudentDto[] => Array.isArray(v) && v.every(isStudent),
         signal,
       ),
     bookings: (signal: AbortSignal) =>
-      get(
+      send(
         '/admin/bookings',
         (v): v is AdminBookingDto[] =>
           Array.isArray(v) && v.every(isAdminBooking),
         signal,
       ),
     blocks: (signal: AbortSignal) =>
-      get(
+      send(
         '/admin/blocks',
         (v): v is BlockDto[] => Array.isArray(v) && v.every(isBlock),
         signal,
@@ -178,60 +168,60 @@ export function createApi(scope: AbortSignal, onUnauthorized: () => void) {
         RoomInput | { isActive: true } | ({ isActive: false } & Confirmation),
       signal: AbortSignal,
     ) =>
-      request(
+      send(
         id === null ? '/admin/rooms' : `/admin/rooms/${id}`,
         isAdminRoom,
-        {
-          body,
-          method: id === null ? 'POST' : 'PATCH',
-          signal: AbortSignal.any([scope, signal]),
-          onUnauthorized,
-        },
+        signal,
+        { body, method: id === null ? 'POST' : 'PATCH' },
       ),
     deactivationPreview: (id: number, signal: AbortSignal) =>
-      get(`/admin/rooms/${id}/deactivation-preview`, isImpact, signal),
+      send(`/admin/rooms/${id}/deactivation-preview`, isImpact, signal),
     blockPreview: (body: BlockInput, signal: AbortSignal) =>
-      get(
+      send(
         `/admin/blocks/preview?${new URLSearchParams({ roomId: String(body.roomId), date: body.date, startHour: String(body.startHour), durationSlots: String(body.durationSlots), ...(body.reason === null ? {} : { reason: body.reason }) })}`,
         isImpact,
         signal,
       ),
     createBlock: (body: BlockInput & Confirmation, signal: AbortSignal) =>
-      post('/admin/blocks', body, isBlock, signal),
+      send('/admin/blocks', isBlock, signal, { body }),
     deleteBlock: (id: number, signal: AbortSignal) =>
-      request(`/admin/blocks/${id}`, (v): v is undefined => v === undefined, {
-        method: 'DELETE',
-        signal: AbortSignal.any([scope, signal]),
-        onUnauthorized,
-      }),
+      send(
+        `/admin/blocks/${id}`,
+        (v): v is undefined => v === undefined,
+        signal,
+        {
+          method: 'DELETE',
+        },
+      ),
     bookFor: (
       body: BookingInput & { studentId: number },
       signal: AbortSignal,
-    ) => post('/bookings', body, isBooking, signal),
+    ) => book(body, signal),
     rooms: (signal: AbortSignal) =>
-      get(
+      send(
         '/rooms',
         (v): v is RoomDto[] => Array.isArray(v) && v.every(isRoom),
         signal,
       ),
     availability: (roomId: number, weekStart: string, signal: AbortSignal) =>
-      get(
+      send(
         `/availability?${new URLSearchParams({ roomId: String(roomId), weekStart })}`,
         isAvailability,
         signal,
       ),
     mine: (signal: AbortSignal) =>
-      get(
+      send(
         '/bookings/mine',
         (v): v is BookingDto[] => Array.isArray(v) && v.every(isBooking),
         signal,
       ),
-    book: (body: BookingInput, signal: AbortSignal) =>
-      post('/bookings', body, isBooking, signal),
+    book,
     cancel: (id: number, signal: AbortSignal) =>
-      post(`/bookings/${id}/cancel`, {}, isBooking, signal),
+      send(`/bookings/${id}/cancel`, isBooking, signal, { body: {} }),
     logout: (signal: AbortSignal) =>
-      post('/auth/logout', {}, (v): v is undefined => v === undefined, signal),
+      send('/auth/logout', (v): v is undefined => v === undefined, signal, {
+        body: {},
+      }),
   };
 }
 export type Api = ReturnType<typeof createApi>;

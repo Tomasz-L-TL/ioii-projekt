@@ -64,7 +64,7 @@ export const BookingRepository = {
     reason: string,
     now: Date,
     tx: Tx,
-    studentId: number | null = actorId,
+    studentId: number | null,
   ) {
     return tx.booking
       .updateMany({

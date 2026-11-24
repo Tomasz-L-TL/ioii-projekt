@@ -29,18 +29,10 @@ const styles: Record<SlotStatus, string> = {
 };
 type Selection = BookingInput & { snapshot: AvailabilityDto };
 
-export function Calendar({
-  api,
-  revision,
-  onChanged,
-}: {
-  api: Api;
-  revision: number;
-  onChanged: () => void;
-}) {
+export function Calendar({ api }: { api: Api }) {
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
-  const rooms = useResource(api.rooms, revision, confirming || pending);
+  const rooms = useResource(api.rooms, confirming || pending);
   const [chosenRoom, setChosenRoom] = useState<number | null>(null);
   const room =
     rooms.data?.find((item) => item.id === chosenRoom) ?? rooms.data?.[0];
@@ -57,7 +49,7 @@ export function Calendar({
       roomId === undefined ? null : api.availability(roomId, week, signal),
     [api, roomId, week],
   );
-  const availability = useResource(load, revision, confirming || pending);
+  const availability = useResource(load, confirming || pending);
   const snapshot = availability.data;
   const selected =
     selection?.snapshot === snapshot &&
@@ -129,7 +121,8 @@ export function Calendar({
       );
       setSelection(null);
       setConfirming(false);
-      onChanged();
+      rooms.refresh();
+      availability.refresh();
     } catch (error) {
       if (signal.aborted) return;
       setError(
@@ -137,12 +130,8 @@ export function Calendar({
       );
       setConfirming(false);
       setSelection(null);
-      onChanged();
-      if (
-        error instanceof ApiError &&
-        ['ROOM_INACTIVE', 'ROOM_NOT_FOUND'].includes(error.code)
-      )
-        rooms.refresh();
+      rooms.refresh();
+      availability.refresh();
     } finally {
       sending.current = false;
       if (!signal.aborted) setPending(false);

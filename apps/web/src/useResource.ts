@@ -2,21 +2,19 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { errorMessage } from './api/client';
 export function useResource<T>(
   loader: (signal: AbortSignal) => Promise<T>,
-  revision = 0,
   paused = false,
 ) {
   const [attempt, setAttempt] = useState(0);
   const refresh = useCallback(() => setAttempt((n) => n + 1), []);
   const [result, setResult] = useState<{
     loader: typeof loader;
-    revision: number;
     attempt: number;
     data?: T;
     error?: string;
   }>();
   useEffect(() => {
     const controller = new AbortController();
-    const key = { loader, revision, attempt };
+    const key = { loader, attempt };
     loader(controller.signal)
       .then((data) => {
         if (!controller.signal.aborted) setResult({ ...key, data });
@@ -26,7 +24,7 @@ export function useResource<T>(
           setResult({ ...key, error: errorMessage(error) });
       });
     return () => controller.abort();
-  }, [loader, revision, attempt]);
+  }, [loader, attempt]);
   useEffect(() => {
     if (paused) return;
     const visible = () => {
@@ -42,9 +40,7 @@ export function useResource<T>(
     };
   }, [refresh, paused]);
   const current =
-    result?.loader === loader &&
-    result.revision === revision &&
-    result.attempt === attempt
+    result?.loader === loader && result.attempt === attempt
       ? result
       : undefined;
   return {

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { screens, type ScreenId } from './demo/data';
+import { screens, type ScreenId } from './screens';
 import { AdminSchedule } from './screens/AdminSchedule';
 import { Login } from './screens/Login';
 import { AdminBookings } from './screens/AdminBookings';
 import { AdminRooms } from './screens/AdminRooms';
-import { Student } from './screens/Student';
+import { Calendar } from './screens/Calendar';
+import { MyReservations } from './screens/MyReservations';
 import { useSession } from './useSession';
 import { errorMessage } from './api/client';
 
@@ -117,9 +118,6 @@ export function App() {
                 href={`#${item.id}`}
                 aria-current={screen === item.id ? 'page' : undefined}
               >
-                <span className="nav-number" aria-hidden="true">
-                  {item.id.slice(-2)}
-                </span>
                 {item.short}
               </a>
             ))}
@@ -201,13 +199,13 @@ export function App() {
             {!auth.checking && !auth.error && (
               <div className="screen-content">
                 {!session && <Login onLogin={auth.accept} />}
-                {session && !admin && (
-                  <Student
-                    key={session.user.id}
-                    api={session.api}
-                    screen={screen}
-                  />
-                )}
+                {session &&
+                  !admin &&
+                  (screen === 'UI-03' ? (
+                    <MyReservations key={session.user.id} api={session.api} />
+                  ) : (
+                    <Calendar key={session.user.id} api={session.api} />
+                  ))}
                 {session && admin && (
                   <div
                     key={`${session.user.id}-${screen}`}

@@ -11,7 +11,7 @@ export function fields(data: Record<string, unknown>, allowed: string[]) {
     invalid('Niedozwolone pola żądania.');
 }
 
-export function optionalText(value: unknown, max: number): string | null {
+function optionalText(value: unknown, max: number): string | null {
   if (value === null) return null;
   if (typeof value !== 'string' || value.length > max)
     invalid('Niepoprawny tekst.');

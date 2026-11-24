@@ -91,6 +91,8 @@ Stan pusty: brak studentów lub aktywnych sal. Błąd: konflikt sali/właścicie
 
 ## Makieta a interaktywny frontend etapu 05
 
+Prototyp React zachowano w historii Git. Bieżące ekrany używają API; poniższe porównanie opisuje etap projektowy.
+
 | Obszar           | SVG                                            | React w etapie 05                                                      | Przyszła integracja 06–10                    |
 | ---------------- | ---------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------- |
 | Układ            | Statyczny wspólny szkielet, przykładowe panele | Responsywna nawigacja, siedem ekranów, hash i historia                 | Zachowanie układu przy integracji            |

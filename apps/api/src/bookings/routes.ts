@@ -7,7 +7,7 @@ import {
 } from '../auth/middleware.js';
 import { BookingService } from './service.js';
 import { BookingReads } from './reads.js';
-import { bookingInput, emptyInput, pathId } from './validation.js';
+import { emptyInput, pathId } from './validation.js';
 import { calendarDate, invalid } from './time.js';
 
 export function bookingRouter(
@@ -56,11 +56,7 @@ export function bookingRouter(
   router.post('/bookings', authenticated, ...mutation, async (req, res) => {
     if (Object.keys(req.query).length) invalid('Niedozwolone parametry.');
     const actor = res.locals.user!;
-    res
-      .status(201)
-      .json(
-        await service.createBooking(actor, bookingInput(req.body, actor.role)),
-      );
+    res.status(201).json(await service.createBooking(actor, req.body));
   });
   router.post(
     '/bookings/:id/cancel',

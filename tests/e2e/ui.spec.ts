@@ -51,9 +51,11 @@ test('błędny login, prawdziwa sesja po reload, historia i ochrona roli', async
   ).toBeVisible();
   await expect(page.getByLabel('Hasło', { exact: true })).toHaveValue('');
   const adminRequests: string[] = [];
+  let ownBookingRequests = 0;
   page.on('request', (r) => {
-    if (new URL(r.url()).pathname.startsWith('/api/admin'))
-      adminRequests.push(r.url());
+    const { pathname } = new URL(r.url());
+    if (pathname.startsWith('/api/admin')) adminRequests.push(r.url());
+    if (pathname === '/api/bookings/mine') ownBookingRequests++;
   });
   await login(page);
   await page.reload();
@@ -62,10 +64,15 @@ test('błędny login, prawdziwa sesja po reload, historia i ochrona roli', async
   const session = cookies.find((cookie) => cookie.name === 'roombook_session');
   expect(session?.httpOnly).toBe(true);
   expect(session?.path).toBe('/api');
+  expect(ownBookingRequests).toBe(0);
+  const ownBookings = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === '/api/bookings/mine',
+  );
   await page
     .getByRole('navigation')
     .getByRole('link', { name: 'Moje rezerwacje' })
     .click();
+  expect((await ownBookings).status()).toBe(200);
   await expect(page.locator('.page-heading h2')).toBeFocused();
   await page.goBack();
   await expect(page.locator('.page-heading h2')).toHaveText(
@@ -276,6 +283,18 @@ test('siedem ekranów według ról, 375/1280 px i oba motywy bez przewijania str
           : ['UI-02', 'UI-03']) {
           await page.goto(`/#${screen}`);
           await expect(page.locator('.page-heading h2')).toBeVisible();
+          await expect(
+            page.getByRole('navigation').getByRole('link'),
+          ).toHaveText(
+            role === 'admin'
+              ? [
+                  'Sale',
+                  'Rezerwacje studentów',
+                  'Blokady sal',
+                  'Rezerwacja dla studenta',
+                ]
+              : ['Kalendarz', 'Moje rezerwacje'],
+          );
           if (screen === 'UI-04')
             await expect(page.locator('[data-room-id]').first()).toBeVisible();
           if (screen === 'UI-02' || screen === 'UI-06' || screen === 'UI-07')
@@ -316,4 +335,103 @@ test('siedem ekranów według ról, 375/1280 px i oba motywy bez przewijania str
       }
     }
   }
+});
+
+test('ciemny motyw: kontrast tekstu, granic i stanów kalendarza', async ({
+  page,
+  data,
+}, testInfo) => {
+  await login(page);
+  await page.getByRole('button', { name: 'Włącz ciemny motyw' }).click();
+  await goToWeek(page, data.date);
+  await slot(page, data.date, 11).click();
+  const results = await page.evaluate(() => {
+    const css = getComputedStyle(document.documentElement);
+    function luminance(hex: string) {
+      const channels = hex
+        .trim()
+        .slice(1)
+        .match(/../g)!
+        .map((part) => {
+          const v = parseInt(part, 16) / 255;
+          return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        });
+      return (
+        channels[0]! * 0.2126 + channels[1]! * 0.7152 + channels[2]! * 0.0722
+      );
+    }
+    return [
+      ['ink', 'canvas', 4.5],
+      ['ink', 'surface', 4.5],
+      ['muted', 'surface', 4.5],
+      ['muted', 'soft', 4.5],
+      ['ink', 'field', 4.5],
+      ['accent-ink', 'accent', 4.5],
+      ['ink', 'soft', 4.5],
+      ['ink', 'selected', 4.5],
+      ['warning-ink', 'warning', 4.5],
+      ['reserved-ink', 'reserved', 4.5],
+      ['blocked-ink', 'blocked', 4.5],
+      ['forbidden-ink', 'forbidden', 4.5],
+      ['line', 'surface', 3],
+      ['line', 'field', 3],
+      ['line', 'soft', 3],
+    ].map(([fg, bg, minimum]) => {
+      const a = luminance(css.getPropertyValue(`--${fg}`));
+      const b = luminance(css.getPropertyValue(`--${bg}`));
+      return {
+        fg,
+        bg,
+        minimum: Number(minimum),
+        ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
+      };
+    });
+  });
+  for (const result of results)
+    expect(result.ratio, `${result.fg} / ${result.bg}`).toBeGreaterThanOrEqual(
+      result.minimum,
+    );
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement)
+        document.activeElement.blur();
+      window.scrollTo(0, 0);
+    });
+    await page.screenshot({
+      path: testInfo.outputPath(`student-dark-${width}.png`),
+      fullPage: true,
+    });
+  }
+  await page.getByRole('button', { name: 'Wyloguj', exact: true }).click();
+  await login(page, 'admin@roombook.test');
+  await page.getByRole('link', { name: 'Blokady sal', exact: true }).click();
+  await page.getByLabel('Tydzień zawierający datę').fill(data.date);
+  await slot(page, data.date, 12).click();
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement)
+        document.activeElement.blur();
+      window.scrollTo(0, 0);
+    });
+    await page.screenshot({
+      path: testInfo.outputPath(`admin-dark-${width}.png`),
+      fullPage: true,
+    });
+  }
+  await page.getByRole('button', { name: 'Zablokuj', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('do anulowania: 0');
+  await page.screenshot({
+    path: testInfo.outputPath('block-dialog-dark-375.png'),
+    fullPage: false,
+  });
+  await page.keyboard.press('Escape');
+  await expect(
+    page.getByRole('button', { name: 'Zablokuj', exact: true }),
+  ).toBeFocused();
+  // Past cells must retain their text contrast, without compositing opacity.
+  for (let n = 0; n < 3; n++)
+    await page.getByRole('button', { name: 'Poprzedni tydzień' }).click();
+  await expect(page.locator('td.past').first()).toHaveCSS('opacity', '1');
 });

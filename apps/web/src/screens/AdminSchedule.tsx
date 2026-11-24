@@ -40,18 +40,18 @@ export function AdminSchedule({
   administrator: string;
 }) {
   const [target, setTarget] = useState<Target | null>(null);
-  const rooms = useResource(api.adminRooms, 0, Boolean(target));
+  const rooms = useResource(api.adminRooms, Boolean(target));
   const loadStudents = useCallback(
     (signal: AbortSignal) =>
       block ? Promise.resolve([]) : api.students(signal),
     [api, block],
   );
-  const students = useResource(loadStudents, 0, Boolean(target));
+  const students = useResource(loadStudents, Boolean(target));
   const loadBlocks = useCallback(
     (signal: AbortSignal) => (block ? api.blocks(signal) : Promise.resolve([])),
     [api, block],
   );
-  const blocks = useResource(loadBlocks, 0, Boolean(target));
+  const blocks = useResource(loadBlocks, Boolean(target));
   const [chosenRoom, setChosenRoom] = useState<number | null>(null);
   const options = rooms.data?.filter((room) => block || room.isActive);
   const room = options?.find((row) => row.id === chosenRoom) ?? options?.[0];
@@ -70,7 +70,7 @@ export function AdminSchedule({
       room ? api.availability(room.id, week, signal) : Promise.resolve(null),
     [api, room?.id, week],
   );
-  const availability = useResource(load, 0, Boolean(target));
+  const availability = useResource(load, Boolean(target));
   const selected =
     selection?.snapshot === availability.data &&
     selection?.term.roomId === room?.id &&
@@ -299,7 +299,7 @@ export function AdminSchedule({
               });
           }}
         >
-          {block ? 'Podgląd skutków blokady' : 'Zarezerwuj dla studenta'}
+          {block ? 'Zablokuj' : 'Zarezerwuj dla studenta'}
         </button>
         <button
           disabled={action.pending}
