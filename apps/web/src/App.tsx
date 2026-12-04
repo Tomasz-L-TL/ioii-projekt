@@ -92,91 +92,105 @@ export function App() {
       >
         Przejdź do treści
       </a>
-      <div className="app-shell">
-        <aside className="sidebar">
-          <a
-            className="brand"
-            href={admin ? '#UI-04' : session ? '#UI-02' : '#UI-01'}
-          >
-            <span className="brand-mark" aria-hidden="true">
-              R
-            </span>
-            <h1>RoomBook</h1>
-          </a>
-          <p className="brand-caption">Przestrzeń na Twoje plany</p>
-          <nav aria-label="Nawigacja RoomBook">
-            <span className="eyebrow">
-              {session
-                ? admin
-                  ? 'Administrator · rzeczywiste dane'
-                  : 'Student · rzeczywiste dane'
-                : 'Zaloguj się'}
-            </span>
-            {nav.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                aria-current={screen === item.id ? 'page' : undefined}
-              >
-                {item.short}
-              </a>
-            ))}
-          </nav>
-          {session && (
-            <>
-              <p className="account-name">{session.user.displayName}</p>
-              <button
-                type="button"
-                disabled={loggingOut}
-                onClick={async () => {
-                  if (logoutPending.current) return;
-                  logoutPending.current = true;
-                  setLoggingOut(true);
-                  setLogoutError('');
-                  try {
-                    await session.api.logout(session.controller.signal);
-                    if (!session.controller.signal.aborted) auth.ended();
-                  } catch (error) {
-                    if (!session.controller.signal.aborted)
-                      setLogoutError(errorMessage(error));
-                  } finally {
-                    logoutPending.current = false;
-                    if (!session.controller.signal.aborted)
-                      setLoggingOut(false);
-                  }
-                }}
-              >
-                {loggingOut ? 'Wylogowywanie…' : 'Wyloguj'}
-              </button>
-            </>
-          )}
-          <p role="alert">{logoutError}</p>
-        </aside>
+      <div className={`app-shell${session ? '' : ' app-shell--login'}`}>
         <div className="workspace">
           <header className="topbar">
-            <span className="demo-badge">
-              <i aria-hidden="true" />
-              {!session
-                ? 'Rezerwacje sal uczelnianych'
-                : admin
-                  ? 'Panel administratora'
-                  : 'Panel studenta'}
-            </span>
-            <button
-              className="theme-toggle"
-              aria-pressed={theme === 'dark'}
-              onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-            >
-              {theme === 'light' ? 'Włącz ciemny motyw' : 'Włącz jasny motyw'}
-            </button>
+            <div className="brand-group">
+              <a
+                className="brand"
+                href={admin ? '#UI-04' : session ? '#UI-02' : '#UI-01'}
+              >
+                <span className="brand-mark" aria-hidden="true">
+                  R
+                </span>
+                <h1>RoomBook</h1>
+              </a>
+              {session && (
+                <p className="account-name">{session.user.displayName}</p>
+              )}
+            </div>
+            {session && (
+              <nav className="topbar-nav" aria-label="Nawigacja RoomBook">
+                {nav.map((item) => (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    aria-current={screen === item.id ? 'page' : undefined}
+                  >
+                    {item.short}
+                  </a>
+                ))}
+              </nav>
+            )}
+            <div className="topbar-actions">
+              <button
+                type="button"
+                className="theme-toggle"
+                aria-label={
+                  theme === 'light' ? 'Włącz ciemny motyw' : 'Włącz jasny motyw'
+                }
+                title={
+                  theme === 'light' ? 'Włącz ciemny motyw' : 'Włącz jasny motyw'
+                }
+                aria-pressed={theme === 'dark'}
+                onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+              >
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  {theme === 'light' ? (
+                    <>
+                      <circle cx="12" cy="12" r="4" />
+                      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+                    </>
+                  ) : (
+                    <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
+                  )}
+                </svg>
+              </button>
+              {session && (
+                <button
+                  type="button"
+                  disabled={loggingOut}
+                  onClick={async () => {
+                    if (logoutPending.current) return;
+                    logoutPending.current = true;
+                    setLoggingOut(true);
+                    setLogoutError('');
+                    try {
+                      await session.api.logout(session.controller.signal);
+                      if (!session.controller.signal.aborted) auth.ended();
+                    } catch (error) {
+                      if (!session.controller.signal.aborted)
+                        setLogoutError(errorMessage(error));
+                    } finally {
+                      logoutPending.current = false;
+                      if (!session.controller.signal.aborted)
+                        setLoggingOut(false);
+                    }
+                  }}
+                >
+                  {loggingOut ? 'Wylogowywanie…' : 'Wyloguj'}
+                </button>
+              )}
+            </div>
           </header>
           <main id="main-content">
+            {logoutError && (
+              <p className="notice" role="alert">
+                {logoutError}
+              </p>
+            )}
             <div className="page-heading">
               <div>
-                <p className="eyebrow">
-                  {current.id} ·{' '}
-                  {admin ? 'Panel administratora' : 'Witaj w RoomBook'}
-                </p>
                 <h2 ref={titleRef} tabIndex={-1}>
                   {auth.checking
                     ? 'Sprawdzam sesję…'
@@ -185,7 +199,6 @@ export function App() {
                       : current.title}
                 </h2>
               </div>
-              <span className="page-counter">{screen.slice(-2)} / 07</span>
             </div>
             <div className="live-notice" role="status">
               {auth.message}

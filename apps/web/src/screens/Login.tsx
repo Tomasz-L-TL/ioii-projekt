@@ -13,35 +13,16 @@ export function Login({ onLogin }: { onLogin: (user: UserDto) => void }) {
   const lifetime = useLifetime();
   return (
     <div className="login-grid">
-      <section className="welcome-panel">
-        <span className="eyebrow">Miejsce na dobry pomysł</span>
-        <h3>
-          Wybierz salę.
-          <br />
-          Zaplanuj naukę.
-        </h3>
-        <p>
-          Zaloguj się na przygotowane konto, sprawdź dostępność i zarezerwuj
-          salę do nauki.
-        </p>
-        <div className="room-illustration" aria-hidden="true">
-          <span>A-101</span>
-          <i />
-          <i />
-          <i />
-          <i />
-          <div>Przestrzeń do wspólnej pracy</div>
-        </div>
-        <p>
-          Student — kalendarz i własne rezerwacje
-          <br />
-          Administrator — sale, blokady i rezerwacje studentów
-        </p>
-      </section>
-      <section className="card">
-        <span className="eyebrow">UI-01 · Twoje konto</span>
-        <h3>Logowanie do RoomBook</h3>
-        <p>Użyj danych przygotowanego konta studenta lub administratora.</p>
+      <div className="welcome-panel" aria-hidden="true">
+        <img
+          src="/images/lecture-hall-students.png"
+          alt=""
+          width={1536}
+          height={1024}
+          fetchPriority="high"
+        />
+      </div>
+      <section className="card login-card" aria-label="Logowanie">
         <form
           aria-busy={pending}
           onSubmit={async (event) => {
